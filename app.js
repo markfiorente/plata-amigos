@@ -335,18 +335,31 @@ async function pushSheet() {
   const sub = await currentSub();
   if (sub) {
     openSheet(`<h2>Avisos <em>activados</em></h2><p class="mute" style="margin:6px 0 14px">Este dispositivo recibirá un aviso cuando tu amigo anote, edite o elimine un movimiento.</p>
-      <div style="display:grid;gap:10px"><button class="btn" id="ptest">Enviarme un aviso de prueba</button><button class="btn danger" id="poff">Desactivar en este dispositivo</button></div><div id="perr"></div>`);
+      <div style="display:grid;gap:10px"><button class="btn" id="ptest">Enviarme un aviso de prueba</button><button class="btn danger" id="poff">Desactivar en este dispositivo</button><button class="btn ghost" id="pdiag">Diagnóstico</button></div><div id="perr"></div>`);
+    document.getElementById('pdiag').onclick = runDiag;
     document.getElementById('ptest').onclick = async ev => {
       ev.target.disabled = true;
-      try { const r = await api('push_test', { body: {} }); const bad = r.results.find(x => x.status < 200 || x.status >= 300);
-        if (bad) document.getElementById('perr').innerHTML = `<div class="err">El servidor de avisos respondió ${bad.status}${bad.error ? ': ' + esc(bad.error) : ''}.</div>`; else toast('Prueba enviada, debería llegar en segundos'); }
-      catch (e) { document.getElementById('perr').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+      const out = document.getElementById('perr'); out.innerHTML = '';
+      try {
+        window.__lastPush = 0;
+        const r = await api('push_test', { body: {} });
+        const bad = r.results.find(x => x.status < 200 || x.status >= 300);
+        if (bad) out.innerHTML = `<div class="err">El servicio de avisos (Apple/Google) respondió ${bad.status}${bad.error ? ': ' + esc(bad.error) : ''}. Toca "Diagnóstico".</div>`;
+        else {
+          out.innerHTML = '<p class="mute" style="margin-top:12px">Enviado. Esperando que llegue al dispositivo…</p>';
+          for (let i = 0; i < 20 && !window.__lastPush; i++) await new Promise(r => setTimeout(r, 500));
+          out.innerHTML = window.__lastPush
+            ? '<p class="pos" style="margin-top:12px">✓ El dispositivo recibió el aviso. Si no lo ves, revisa Concentración / No molestar y los ajustes de notificaciones.</p>'
+            : '<div class="err">El servicio aceptó el aviso pero el dispositivo no lo recibió. Toca "Diagnóstico".</div>';
+        }
+      } catch (e) { out.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
       ev.target.disabled = false;
     };
     document.getElementById('poff').onclick = async () => { await disablePush(); closeSheet(); toast('Avisos desactivados'); bindBell(); };
   } else {
     openSheet(`<h2>Activar <em>avisos</em></h2><p class="mute" style="margin:6px 0 14px">Te avisamos cuando tu amigo anote, edite o elimine un movimiento, con el monto en el texto. Se pide permiso al tocar el botón.</p>
-      <button class="btn block" id="pon">Activar avisos</button><div id="perr"></div>`);
+      <button class="btn block" id="pon">Activar avisos</button><button class="btn ghost block" id="pdiag" style="margin-top:10px">Diagnóstico</button><div id="perr"></div>`);
+    document.getElementById('pdiag').onclick = runDiag;
     document.getElementById('pon').onclick = async ev => {
       ev.target.disabled = true;
       try { await enablePush(); closeSheet(); toast('Avisos activados ✓'); bindBell(); }
@@ -354,8 +367,35 @@ async function pushSheet() {
     };
   }
 }
+
+async function runDiag() {
+  const box = document.getElementById('perr'); box.innerHTML = '<p class="mute" style="margin-top:12px">Revisando…</p>';
+  const L = []; const ok = (c, t) => L.push((c ? '✓ ' : '✗ ') + t);
+  ok(location.protocol === 'https:', 'Página en HTTPS');
+  if (isIOS) ok(isStandalone(), 'Abierta desde el ícono de la pantalla de inicio (iPhone)');
+  ok(pushSupported(), 'El navegador admite avisos');
+  L.push('• Permiso de notificaciones: ' + (window.Notification ? Notification.permission : 'n/d'));
+  try {
+    const reg = await swReady();
+    ok(!!reg.active, 'Service worker activo');
+    try { await reg.update(); } catch { /* sin red */ }
+    const txt = await (await fetch('sw.js?x=' + Date.now(), { cache: 'no-store' })).text();
+    ok(txt.includes("addEventListener('push'"), 'El servidor tiene el sw.js nuevo (con avisos)');
+    L.push('• Service worker en uso: ' + (reg.active ? reg.active.scriptURL.split('/').slice(-1)[0] : 'ninguno') + (reg.waiting ? ' (hay uno nuevo esperando: cierra y abre la app)' : ''));
+    const sub = await reg.pushManager.getSubscription();
+    ok(!!sub, 'Este dispositivo tiene suscripción' + (sub ? ' (' + new URL(sub.endpoint).host + ')' : ''));
+  } catch (e) { ok(false, 'Service worker: ' + e.message); }
+  try {
+    const d = await api('push_diag');
+    ok(d.https, 'Servidor en HTTPS'); ok(d.openssl, 'PHP con OpenSSL'); ok(d.curl, 'PHP con cURL'); ok(d.gcm, 'OpenSSL con AES-GCM'); ok(d.ecdh, 'OpenSSL con ECDH (PHP 7.3+)');
+    ok(d.vapid === 'ok', 'Claves del servidor: ' + d.vapid);
+    for (const [h, v] of Object.entries(d.reach)) ok(typeof v === 'number' && v > 0, `Servidor llega a ${h}: ${v}`);
+    ok(d.subs.length > 0, 'Dispositivos suscritos en el servidor: ' + d.subs.length + (d.subs.length ? ' (' + d.subs.join(', ') + ')' : '') + ' · PHP ' + d.php);
+  } catch (e) { ok(false, 'Servidor: ' + e.message); }
+  box.innerHTML = `<pre class="diag">${esc(L.join('\n'))}</pre>`;
+}
 // Desde una notificación: ir directo a la billetera
-if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go) { location.hash = e.data.go; render({ still: true }); } });
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.pushed) window.__lastPush = Date.now(); if (e.data && e.data.go) { location.hash = e.data.go; render({ still: true }); } });
 // Al volver a la app, refrescar datos (si no hay un formulario abierto)
 document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user && !document.getElementById('sheet')) render({ still: true }); });
 
@@ -366,5 +406,5 @@ document.addEventListener('visibilitychange', () => { if (!document.hidden && st
     state.user = r.user; state.openSignup = r.open_signup; syncPush();
   } catch { /* se muestra el login */ }
   render();
-  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
+  if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').then(r => r.update()).catch(() => {});
 })();

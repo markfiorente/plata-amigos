@@ -185,3 +185,4 @@ input[type=date]{color-scheme:dark}
 @keyframes pop{from{transform:scale(.3) rotate(-30deg);opacity:0}}
 @keyframes ring{0%{box-shadow:0 0 0 0 rgba(255,122,26,.45)}80%,100%{box-shadow:0 0 0 18px rgba(255,122,26,0)}}
 @keyframes glow{50%{text-shadow:0 0 28px rgba(255,122,26,.55)}}
+.diag{white-space:pre-wrap;word-break:break-word;font:500 .78rem/1.65 ui-monospace,Menlo,Consolas,monospace;background:rgba(255,255,255,.04);border:1px solid var(--border);border-radius:2px;padding:14px;margin:14px 0 0;color:var(--soft)}

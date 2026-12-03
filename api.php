@@ -334,6 +334,29 @@ try {
       out(['ok' => true]);
     }
 
+    case 'push_diag': {
+      $uid = requireLogin();
+      $d = ['php' => PHP_VERSION, 'https' => !empty($_SERVER['HTTPS']),
+            'openssl' => extension_loaded('openssl'), 'curl' => function_exists('curl_init'),
+            'gcm' => extension_loaded('openssl') && in_array('aes-128-gcm', openssl_get_cipher_methods(), true),
+            'ecdh' => function_exists('openssl_pkey_derive')];
+      try { $d['vapid'] = strlen(b64u_dec(push_vapid($db)['pub'])) === 65 ? 'ok' : 'clave inválida'; }
+      catch (Throwable $e) { $d['vapid'] = 'ERROR: ' . $e->getMessage(); }
+      $d['reach'] = [];
+      if ($d['curl']) foreach (['fcm.googleapis.com', 'web.push.apple.com', 'updates.push.services.mozilla.com'] as $h) {
+        $ch = curl_init("https://$h/");
+        curl_setopt_array($ch, [CURLOPT_NOBODY => true, CURLOPT_TIMEOUT => 5, CURLOPT_CONNECTTIMEOUT => 4, CURLOPT_RETURNTRANSFER => true]);
+        curl_exec($ch);
+        $d['reach'][$h] = curl_errno($ch) ? 'ERROR: ' . curl_error($ch) : (int)curl_getinfo($ch, CURLINFO_HTTP_CODE);
+        curl_close($ch);
+      }
+      push_ensure_tables($db);
+      $q = $db->prepare('SELECT endpoint FROM push_subscriptions WHERE user_id = ?');
+      $q->execute([$uid]);
+      $d['subs'] = array_map(fn($r) => parse_url($r['endpoint'], PHP_URL_HOST), $q->fetchAll());
+      out($d);
+    }
+
     case 'push_test': {
       if (!$isPost) fail('Método no permitido.', 405);
       $uid = requireLogin();

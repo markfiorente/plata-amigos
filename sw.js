@@ -1,7 +1,7 @@
 // Service worker mínimo: guarda la "cáscara" de la app para abrir rápido.
 // Los datos (api.php) nunca se guardan en caché.
-const CACHE = 'plata-v4';
-const SHELL = ['./', 'index.html', 'app.js?v=4', 'bg.js?v=4', 'style.css?v=4', 'manifest.json', 'icons/icon-192.png'];
+const CACHE = 'plata-v5';
+const SHELL = ['./', 'index.html', 'app.js?v=5', 'bg.js?v=5', 'style.css?v=5', 'manifest.json', 'icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -24,9 +24,12 @@ self.addEventListener('push', e => {
   let d = {};
   try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
   // Safari/iOS exige mostrar siempre una notificación al recibir un push.
-  e.waitUntil(self.registration.showNotification(d.title || 'Plata Amigos', {
-    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || '#/' },
-  }));
+  e.waitUntil(Promise.all([
+    self.registration.showNotification(d.title || 'Plata Amigos', {
+      body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || '#/' },
+    }),
+    self.clients.matchAll({ includeUncontrolled: true }).then(l => l.forEach(c => c.postMessage({ pushed: true }))),
+  ]));
 });
 self.addEventListener('notificationclick', e => {
   e.notification.close();
