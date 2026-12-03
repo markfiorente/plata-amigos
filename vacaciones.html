@@ -760,12 +760,29 @@
         .quote-text { margin-top: .35rem; font-size: clamp(1.05rem, 2.2vw, 1.4rem); font-weight: 800; color: #fff; }
         .quote-author { margin-top: .15rem; font-size: .8rem; color: #c4b5fd; }
         .quote-twist { margin-top: .5rem; font-size: .95rem; font-weight: 600; color: #fde68a; }
+
+        /* ===== UNA SOLA PANTALLA: sin scroll ===== */
+        html, body { height: 100dvh; max-height: 100dvh; overflow: hidden !important; }
+        body { display: flex !important; flex-direction: row !important; align-items: center; justify-content: center; }
+        #stage { width: 100%; display: flex; flex-direction: column; gap: .25rem; }
+        .container { padding-top: .6rem; padding-bottom: .6rem; }
+        main.main-content { padding-top: .25rem; padding-bottom: .25rem; flex: none; }
+        .hero-header { margin-bottom: 1.1rem; }
+        .hype-badge { margin-bottom: .6rem; }
+        .quote-card { margin-top: .9rem; padding: .7rem 1.2rem; min-height: 7.2rem; }
+        .btn-party { margin-top: .7rem; }
+        .cards-grid { gap: 1.1rem; }
+        .countdown-card { padding: 1.3rem; }
+        .card-header { margin-bottom: 1rem; }
+        .time-box { padding: .9rem .5rem; }
+        .modal-dialog { max-height: 94dvh; overflow-y: auto; }
     </style>
 </head>
 <body>
     <div class="bg-mesh"></div>
     <div id="floaters" aria-hidden="true"></div>
     <canvas id="confetti" aria-hidden="true"></canvas>
+    <div id="stage">
 
     <!-- Top Navigation Bar -->
     <header class="container top-bar">
@@ -942,6 +959,8 @@
     <footer class="container" style="text-align:center;padding-top:0;padding-bottom:1.5rem;font-size:.95rem;color:#c4b5fd;">
         Hecho con 💜 y mucho sabor colombiano por <span class="credit-wrap"><span class="credit">MarkFiorente</span> 😎🔥</span>
     </footer>
+
+    </div><!-- /stage -->
 
     <!-- Modal: Colombian Holidays Configuration -->
     <div id="holidays-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
@@ -1477,14 +1496,6 @@
         const quotes = [
             { k:'🎵 Ryan Castro', q:'«Quema»', a:'Título de canción de Ryan Castro', t:'Así va a quedar la oficina el 18 de diciembre 🔥' },
             { k:'🎵 Ryan Castro', q:'«Jordan»', a:'Título de canción de Ryan Castro', t:'A encestar los últimos pendientes y a descansar 🏀' },
-            { k:'🎵 Thiago Navarro', q:'«Bonito, Bonito»', a:'Título de canción de Thiago Navarro', t:'Bonito, bonito va a ser el 18 de diciembre… ¡y sin correos! ☕' },
-            { k:'🎵 Thiago Navarro', q:'«Bonito, Bonito»', a:'Título de canción de Thiago Navarro', t:'Bonito, bonito se va a ver esa playa desde la hamaca 🏖️' },
-            { k:'🎵 Thiago Navarro', q:'«Un cafecito (riquito, riquito)»', a:'Thiago Navarro · Bonito, Bonito', t:'Versión 18 de diciembre: una hamaquita (sabrosita, sabrosita) 🏖️' },
-            { k:'🎵 Thiago Navarro', q:'«Un abracito (calientito, calientito)»', a:'Thiago Navarro · Bonito, Bonito', t:'Y una cervecita (heladita, heladita) 🍺' },
-            { k:'🎵 Thiago Navarro', q:'«Una llamadita (bonita, bonita)»', a:'Thiago Navarro · Bonito, Bonito', t:'Que sea de la familia, no del jefe (ojalá, ojalá) 📞' },
-            { k:'🎵 Thiago Navarro', q:'«Dormir tempranito (riquito, riquito)»', a:'Thiago Navarro · Bonito, Bonito', t:'Dormir hasta las 10 (sin alarma, sin alarma) 😴' },
-            { k:'🎵 Thiago Navarro', q:'«Un pasito pequeño (vale mucho, vale mucho)»', a:'Thiago Navarro · Bonito, Bonito', t:'Un pasito para cerrar el computador (ya casi, ya casi) 💻' },
-            { k:'🎵 Thiago Navarro', q:'«A veces llega en un cafecito»', a:'Thiago Navarro · Bonito, Bonito', t:'Y a veces llega un 18 de diciembre a las 12:00 ☕' },
             { k:'🎤 Artista', q:'«Tsamina mina, eh eh»', a:'Shakira · Waka Waka', t:'Eh eh, ¡waka waka, que ya casi salimos! ⚽' },
             { k:'🎤 Artista', q:'«Mañana será bonito»', a:'Karol G · título de su álbum', t:'Y el 18 va a ser más bonito todavía 💖' },
             { k:'🎤 Artista', q:'«A Dios le pido»', a:'Juanes · título de su canción', t:'Que me dé vacaciones y que el jefe no escriba 🙏' },
@@ -1508,6 +1519,26 @@
             qEl.classList.add('swap');
             setTimeout(() => { showQuote(); qEl.classList.remove('swap'); }, 350);
         }, 7000);
+
+        /* Ajuste a una sola pantalla (sin scroll vertical ni horizontal) */
+        const stage = document.getElementById('stage');
+        let fitting = false;
+        function fit() {
+            if (fitting) return; fitting = true;
+            requestAnimationFrame(() => {
+                stage.style.zoom = 1;
+                const h = stage.offsetHeight, w = Math.max(stage.scrollWidth, stage.offsetWidth);
+                const z = Math.min(1, (innerHeight * 0.985) / h, (innerWidth * 0.995) / w);
+                stage.style.zoom = z.toFixed(4);
+                fitting = false;
+            });
+        }
+        fit();
+        addEventListener('resize', fit);
+        document.addEventListener('fullscreenchange', () => setTimeout(fit, 150));
+        if (document.fonts && document.fonts.ready) document.fonts.ready.then(fit);
+        addEventListener('load', fit);
+        setInterval(fit, 1500);
 
         const hype = document.getElementById('hype-badge');
         const title = document.getElementById('hero-title');
