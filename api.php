@@ -353,6 +353,9 @@ try {
       push_ensure_tables($db);
       $q = $db->prepare('SELECT endpoint FROM push_subscriptions WHERE user_id = ?');
       $q->execute([$uid]);
+      $lp = $db->query("SELECT v FROM app_settings WHERE k = 'last_push'")->fetch();
+      $d['last_push'] = $lp ? json_decode($lp['v'], true) : null;
+      $d['now'] = date('Y-m-d H:i:s');
       $d['subs'] = array_map(fn($r) => parse_url($r['endpoint'], PHP_URL_HOST), $q->fetchAll());
       out($d);
     }

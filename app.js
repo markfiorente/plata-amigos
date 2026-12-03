@@ -392,7 +392,28 @@ async function runDiag() {
     for (const [h, v] of Object.entries(d.reach)) ok(typeof v === 'number' && v > 0, `Servidor llega a ${h}: ${v}`);
     ok(d.subs.length > 0, 'Dispositivos suscritos en el servidor: ' + d.subs.length + (d.subs.length ? ' (' + d.subs.join(', ') + ')' : '') + ' · PHP ' + d.php);
   } catch (e) { ok(false, 'Servidor: ' + e.message); }
-  box.innerHTML = `<pre class="diag">${esc(L.join('\n'))}</pre>`;
+  const show = () => { box.innerHTML = `<pre class="diag">${esc(L.join('\n'))}</pre><button class="btn ghost block" id="dcopy" style="margin-top:10px">Copiar resultado</button>`;
+    document.getElementById('dcopy').onclick = async () => { try { await navigator.clipboard.writeText(L.join('\n')); toast('Copiado'); } catch { toast('Mantén pulsado el texto para copiarlo'); } }; };
+  // Lo que anotó este dispositivo la última vez que recibió un push
+  try {
+    const c = await caches.open('plata-meta'), r = await c.match('last-push');
+    if (r) { const m = await r.json(); L.push(`• Último aviso recibido por este dispositivo: hace ${Math.round((Date.now() - m.at) / 1000)} s (${m.result})`); }
+    else L.push('• Este dispositivo todavía no ha recibido ningún aviso');
+  } catch { /* sin acceso */ }
+  show();
+  // Prueba en vivo
+  if (L.some(x => x.startsWith('✓ Este dispositivo tiene suscripción'))) {
+    try {
+      window.__lastPush = 0;
+      const r = await api('push_test', { body: {} });
+      const st = r.results.map(x => x.status + (x.error ? ' ' + x.error : '')).join(' | ');
+      L.push('• PRUEBA EN VIVO → respuesta del servicio de avisos: ' + st); show();
+      for (let i = 0; i < 24 && !window.__lastPush; i++) await new Promise(r => setTimeout(r, 500));
+      ok(!!window.__lastPush, 'PRUEBA EN VIVO → el service worker del dispositivo recibió el aviso');
+    } catch (e) { ok(false, 'PRUEBA EN VIVO → ' + e.message); }
+    try { const d2 = await api('push_diag'); if (d2.last_push) L.push(`• Último envío del servidor (${d2.last_push.at}): ${d2.last_push.host} respondió ${d2.last_push.status} ${d2.last_push.detail}`); } catch { /* ya mostrado */ }
+  }
+  show();
 }
 // Desde una notificación: ir directo a la billetera
 if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.pushed) window.__lastPush = Date.now(); if (e.data && e.data.go) { location.hash = e.data.go; render({ still: true }); } });

@@ -118,6 +118,14 @@ function push_post(string $endpoint, string $body, string $auth): array {
   return [$status, $err, is_string($resp) ? substr($resp, 0, 200) : ''];
 }
 
+/** Guarda el resultado del último envío (lo muestra el Diagnóstico, incluso para avisos automáticos). */
+function push_record(PDO $db, string $endpoint, int $status, string $detail): void {
+  try {
+    $json = json_encode(['at' => date('Y-m-d H:i:s'), 'host' => parse_url($endpoint, PHP_URL_HOST), 'status' => $status, 'detail' => mb_substr($detail, 0, 160)], JSON_UNESCAPED_UNICODE);
+    $db->prepare("INSERT INTO app_settings (k, v) VALUES ('last_push', ?) ON DUPLICATE KEY UPDATE v = VALUES(v)")->execute([$json]);
+  } catch (Throwable $e) { error_log('plata-amigos push_record: ' . $e->getMessage()); }
+}
+
 /** Envía $payload a todos los dispositivos de un usuario. Devuelve un resultado por dispositivo. */
 function push_send(PDO $db, int $userId, array $payload): array {
   push_ensure_tables($db);
@@ -134,6 +142,7 @@ function push_send(PDO $db, int $userId, array $payload): array {
       $jwt = push_jwt($row['endpoint'], $vapid, $sub);
       [$status, $err, $resp] = push_post($row['endpoint'], $body, 'vapid t=' . $jwt . ', k=' . $vapid['pub']);
     } catch (Throwable $e) { $status = 0; $err = $e->getMessage(); $resp = ''; }
+    push_record($db, $row['endpoint'], $status, $err ?: $resp);
     if ($status === 404 || $status === 410) {
       $db->prepare('DELETE FROM push_subscriptions WHERE id = ?')->execute([$row['id']]);
     } elseif ($status < 200 || $status >= 300) {
