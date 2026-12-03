@@ -1,7 +1,7 @@
 // Service worker mínimo: guarda la "cáscara" de la app para abrir rápido.
 // Los datos (api.php) nunca se guardan en caché.
-const CACHE = 'plata-v1';
-const SHELL = ['./', 'index.html', 'app.js', 'style.css', 'manifest.json', 'icons/icon-192.png'];
+const CACHE = 'plata-v2';
+const SHELL = ['./', 'index.html', 'app.js', 'bg.js', 'style.css', 'manifest.json', 'icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
