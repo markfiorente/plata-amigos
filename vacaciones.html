@@ -800,12 +800,12 @@
     <main class="container main-content">
         <div class="hero-header">
             <div class="hype-badge" id="hype-badge">🔥 Modo vacaciones: cargando…</div>
-            <h1><span class="hero-emoji">🎉</span> <span class="hero-title" id="hero-title">¡Ya casi son vacaciones, gente!</span> <span class="hero-emoji" style="animation-delay:.4s">🏖️</span></h1>
-            <p class="rotating-msg" id="rotating-msg">Respiren... falta poquito 😮‍💨</p>
+            <h1><span class="hero-emoji">🎉</span> <span class="hero-title" id="hero-title">¡Ya casi son vacaciones, parceros!</span> <span class="hero-emoji" style="animation-delay:.4s">🏖️</span></h1>
+            <p class="rotating-msg" id="rotating-msg">Respire hondo, parce... ya falta poquito 😮‍💨</p>
             <p class="hero-subtitle">
                 Cuenta regresiva hasta el <strong>18 de diciembre a las 12:00 del mediodía</strong>
             </p>
-            <button id="btn-party" type="button" class="btn btn-party">🎊 ¡Dame confeti! 🎊</button>
+            <button id="btn-party" type="button" class="btn btn-party">🎊 ¡Échele confeti, parce! 🎊</button>
         </div>
 
         <div class="cards-grid">
@@ -923,10 +923,10 @@
     <!-- Bottom Footer -->
     <footer class="container bottom-bar">
         <div id="live-current-time" class="live-clock">Cargando hora actual...</div>
-        <div>Presiona <kbd>F</kbd> para pantalla completa · toca la pantalla para lanzar confeti 🎊</div>
+        <div>Presiona <kbd>F</kbd> para pantalla completa · toque la pantalla pa' echar confeti 🎊</div>
     </footer>
     <footer class="container" style="text-align:center;padding-top:0;padding-bottom:1.5rem;font-size:.95rem;color:#c4b5fd;">
-        Diseñado con 💜 y mucho flow por <span class="credit-wrap"><span class="credit">MarkFiorente</span> 😎🔥</span>
+        Hecho con 💜 y mucho sabor colombiano por <span class="credit-wrap"><span class="credit">MarkFiorente</span> 😎🔥</span>
     </footer>
 
     <!-- Modal: Colombian Holidays Configuration -->
@@ -1442,14 +1442,14 @@
 
         /* Mensajes */
         const msgs = [
-            'Respiren... falta poquito 😮‍💨',
-            'Apaga el correo, prende la fiesta 🥳',
-            'Las vacaciones no se van a disfrutar solas 🏖️',
-            'Quien lea esto ya merece descanso 😎',
-            'Modo vacaciones: cargando... ⏳',
-            'Que alguien avise a la playa que ya vamos 🌴',
-            'Resistan, equipo, ya casi 💪',
-            '¡Que viva el descanso! 🪩'
+            'Respire hondo, parce... ya falta poquito 😮‍💨',
+            'Apague el correo y prenda la rumba 🥳',
+            'Las vacaciones no se van a disfrutar solas, ¡pilas! 🏖️',
+            'Quien lea esto ya se ganó el descanso, mijo 😎',
+            'Modo vacaciones: cargando... aguanta ahí ⏳',
+            'Avísenle a la playa que ya vamos para allá, ¡qué bacano! 🌴',
+            'Aguante, equipo, ¡qué berraquera! ya casi 💪',
+            '¡Que viva el descanso y la ñapa de rumba! 🪩'
         ];
         const msgEl = document.getElementById('rotating-msg');
         let mi = 0;
@@ -1463,12 +1463,12 @@
         const title = document.getElementById('hero-title');
         let lastHype = '', lastCelebrate = false;
         function hypeFor(d) {
-            if (d >= 10) return '🔥 ¡Ya casi son vacaciones, gente!';
-            if (d >= 7)  return '💪 Una semana y pico, aguanten';
-            if (d >= 4)  return '🏖️ ¡Ya se huele la playa!';
-            if (d >= 2)  return '🧳 ¡Maleta lista, ya casi!';
-            if (d >= 1)  return '🚨 ¡Es MAÑANA, gente!';
-            return '🎊 ¡HOY SON VACACIONES! Últimas horas';
+            if (d >= 10) return '🔥 ¡Ya casi son vacaciones, parceros!';
+            if (d >= 7)  return '💪 Una semanita y pico, aguante parce';
+            if (d >= 4)  return '🏖️ ¡Ya huele a mar, mi llave!';
+            if (d >= 2)  return '🧳 ¡Pilas con la maleta, ya casi!';
+            if (d >= 1)  return '🚨 ¡Es MAÑANA, parceros!';
+            return '🎊 ¡HOY SON VACACIONES! Ya mismito';
         }
         let lastSec = '';
         const secEl = document.getElementById('cal-seconds');
@@ -1478,11 +1478,11 @@
             const celebrate = now >= new Date(y, 11, 18, 12) && now < new Date(y, 11, 21);
             if (celebrate !== lastCelebrate) {
                 lastCelebrate = celebrate;
-                title.textContent = celebrate ? '¡YA SON VACACIONES!' : '¡Ya casi son vacaciones, gente!';
+                title.textContent = celebrate ? '¡YA SON VACACIONES!' : '¡Ya casi son vacaciones, parceros!';
                 if (celebrate) rain(80);
             }
             if (celebrate && Math.random() < .02) rain(25);
-            const msg = celebrate ? '🥳 ¡LO LOGRAMOS! A DESCANSAR 🏖️' :
+            const msg = celebrate ? '🥳 ¡QUÉ CHIMBA, LO LOGRAMOS! A DESCANSAR 🏖️' :
                 hypeFor(Math.floor((getTargetDate(now) - now) / 86400000));
             if (msg !== lastHype) { lastHype = msg; hype.textContent = msg; }
 
