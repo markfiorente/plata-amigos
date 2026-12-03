@@ -752,6 +752,14 @@
         @media (prefers-reduced-motion: reduce) {
             .floater, .hero-emoji, .btn-party, .bg-mesh { animation: none !important; }
         }
+
+        .quote-card { max-width: 720px; margin: 1.6rem auto 0; padding: 1rem 1.4rem; border-radius: 1.1rem; text-align: left;
+            background: rgba(40,14,62,.55); border: 1px dashed rgba(251,191,36,.45); transition: opacity .35s, transform .35s; }
+        .quote-card.swap { opacity: 0; transform: translateY(8px); }
+        .quote-kind { font-size: .7rem; font-weight: 800; letter-spacing: .1em; text-transform: uppercase; color: #fb923c; }
+        .quote-text { margin-top: .35rem; font-size: clamp(1.05rem, 2.2vw, 1.4rem); font-weight: 800; color: #fff; }
+        .quote-author { margin-top: .15rem; font-size: .8rem; color: #c4b5fd; }
+        .quote-twist { margin-top: .5rem; font-size: .95rem; font-weight: 600; color: #fde68a; }
     </style>
 </head>
 <body>
@@ -806,6 +814,12 @@
                 Cuenta regresiva hasta el <strong>18 de diciembre a las 12:00 del mediodía</strong>
             </p>
             <button id="btn-party" type="button" class="btn btn-party">🎊 ¡Échele buena vibra, parce! 🎊</button>
+            <div class="quote-card" id="quote-card" aria-live="polite">
+                <div class="quote-kind" id="quote-kind"></div>
+                <div class="quote-text" id="quote-text"></div>
+                <div class="quote-author" id="quote-author"></div>
+                <div class="quote-twist" id="quote-twist"></div>
+            </div>
         </div>
 
         <div class="cards-grid">
@@ -1458,6 +1472,34 @@
             msgEl.classList.add('swap');
             setTimeout(() => { msgEl.textContent = msgs[mi]; msgEl.classList.remove('swap'); }, 350);
         }, 4000);
+
+        /* Frases */
+        const quotes = [
+            { k:'🎵 Ryan Castro', q:'«Quema»', a:'Título de canción de Ryan Castro', t:'Así va a quedar la oficina el 18 de diciembre 🔥' },
+            { k:'🎵 Ryan Castro', q:'«Jordan»', a:'Título de canción de Ryan Castro', t:'A encestar los últimos pendientes y a descansar 🏀' },
+            { k:'🎤 Artista', q:'«Tsamina mina, eh eh»', a:'Shakira · Waka Waka', t:'Eh eh, ¡waka waka, que ya casi salimos! ⚽' },
+            { k:'🎤 Artista', q:'«Mañana será bonito»', a:'Karol G · título de su álbum', t:'Y el 18 va a ser más bonito todavía 💖' },
+            { k:'🎤 Artista', q:'«A Dios le pido»', a:'Juanes · título de su canción', t:'Que me dé vacaciones y que el jefe no escriba 🙏' },
+            { k:'🎤 Artista', q:'«Cali pachanguero»', a:'Grupo Niche · título de su canción', t:'Pachanguera la salida del 18 💃' },
+            { k:'🏛️ Político', q:'«Yo no soy un hombre, soy un pueblo»', a:'Jorge Eliécer Gaitán', t:'…y el pueblo quiere vacaciones 🏖️' },
+            { k:'🏛️ Político', q:'«Trabajar, trabajar y trabajar»', a:'Álvaro Uribe · lema de campaña', t:'Versión diciembre: descansar, descansar y descansar 😎' },
+            { k:'🏛️ Político', q:'«Colombia, potencia mundial de la vida»', a:'Gustavo Petro', t:'…y potencia mundial de las vacaciones 🌴' }
+        ];
+        const qEl = document.getElementById('quote-card');
+        let qi = Math.floor(Math.random() * quotes.length);
+        function showQuote() {
+            const o = quotes[qi];
+            document.getElementById('quote-kind').textContent = o.k;
+            document.getElementById('quote-text').textContent = o.q;
+            document.getElementById('quote-author').textContent = '— ' + o.a;
+            document.getElementById('quote-twist').textContent = '👉 ' + o.t;
+        }
+        showQuote();
+        setInterval(() => {
+            qi = (qi + 1) % quotes.length;
+            qEl.classList.add('swap');
+            setTimeout(() => { showQuote(); qEl.classList.remove('swap'); }, 350);
+        }, 7000);
 
         const hype = document.getElementById('hype-badge');
         const title = document.getElementById('hero-title');
