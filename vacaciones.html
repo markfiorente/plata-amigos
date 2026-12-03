@@ -1,0 +1,1497 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuenta Regresiva - 18 de Diciembre 12:00 PM (Colombia)</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-primary: #14061f;
+            --bg-card: rgba(40, 14, 62, 0.62);
+            --bg-unit: rgba(22, 6, 38, 0.8);
+            --border-subtle: rgba(148, 163, 184, 0.14);
+            --border-indigo: rgba(236, 72, 153, 0.35);
+            --border-emerald: rgba(251, 146, 60, 0.35);
+            --text-primary: #f8fafc;
+            --text-secondary: #94a3b8;
+            --text-muted: #64748b;
+            --accent-indigo: #f472b6;
+            --accent-indigo-soft: rgba(236, 72, 153, 0.14);
+            --accent-emerald: #fde047;
+            --accent-emerald-soft: rgba(251, 146, 60, 0.14);
+            --accent-amber: #fbbf24;
+            --accent-amber-soft: rgba(245, 158, 11, 0.15);
+            --radius-xl: 1.5rem;
+            --radius-lg: 1rem;
+            --radius-md: 0.75rem;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100dvh;
+            width: 100%;
+            background-color: var(--bg-primary);
+            color: var(--text-primary);
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        body {
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            position: relative;
+        }
+
+        /* Subtle Ambient Background */
+        .bg-mesh {
+            position: fixed;
+            inset: 0;
+            background-image:
+                radial-gradient(circle at 15% 15%, rgba(236, 72, 153, 0.14) 0%, transparent 45%),
+                radial-gradient(circle at 85% 85%, rgba(251, 146, 60, 0.12) 0%, transparent 45%),
+                linear-gradient(to right, rgba(255, 255, 255, 0.025) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(255, 255, 255, 0.025) 1px, transparent 1px);
+            background-size: 100% 100%, 100% 100%, 44px 44px, 44px 44px;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        .container {
+            position: relative;
+            z-index: 1;
+            width: 100%;
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 1.25rem 1.5rem;
+        }
+
+        /* Top Header */
+        header.top-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+
+        .target-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            backdrop-filter: blur(12px);
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: #e2e8f0;
+            letter-spacing: 0.02em;
+        }
+
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background-color: var(--accent-emerald);
+            box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.7);
+            animation: pulse-ring 2s infinite;
+        }
+
+        @keyframes pulse-ring {
+            0% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0.65); }
+            70% { box-shadow: 0 0 0 8px rgba(250, 204, 21, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); }
+        }
+
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+        }
+
+        .btn {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1rem;
+            border-radius: var(--radius-md);
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            color: var(--text-primary);
+            font-family: inherit;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            backdrop-filter: blur(12px);
+            transition: all 0.2s ease;
+        }
+
+        .btn:hover {
+            background: rgba(80, 30, 110, 0.9);
+            border-color: rgba(148, 163, 184, 0.35);
+            transform: translateY(-1px);
+        }
+
+        .btn-primary {
+            background: #db2777;
+            border-color: #ec4899;
+            color: #ffffff;
+        }
+
+        .btn-primary:hover {
+            background: #be185d;
+        }
+
+        .btn-emerald {
+            background: #ea580c;
+            border-color: #fb923c;
+            color: #ffffff;
+        }
+
+        .btn-emerald:hover {
+            background: #c2410c;
+        }
+
+        .badge-count {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            min-width: 1.35rem;
+            height: 1.35rem;
+            padding: 0 0.35rem;
+            border-radius: 0.4rem;
+            background: var(--accent-emerald-soft);
+            color: var(--accent-emerald);
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+
+        /* Main Hero & Grid */
+        main.main-content {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding-top: 1rem;
+            padding-bottom: 1.5rem;
+        }
+
+        .hero-header {
+            text-align: center;
+            margin-bottom: 2.25rem;
+        }
+
+        h1 { font-size: clamp(2rem, 4.5vw, 3.5rem); font-weight: 800; letter-spacing: -0.03em; line-height: 1.15; margin-bottom: .65rem; }
+        .hero-title {
+            font-size: clamp(2rem, 4.5vw, 3.5rem);
+            font-weight: 800;
+            letter-spacing: -0.03em;
+            line-height: 1.1;
+            background: linear-gradient(135deg, #ffffff 0%, #cbd5e1 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 0.65rem;
+        }
+
+        .hero-subtitle {
+            font-size: clamp(0.95rem, 1.5vw, 1.125rem);
+            color: var(--text-secondary);
+            max-width: 650px;
+            margin: 0 auto;
+        }
+
+        .hero-subtitle strong {
+            color: #f1f5f9;
+            font-weight: 600;
+        }
+
+        .cards-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 1.75rem;
+            width: 100%;
+        }
+
+        @media (max-width: 960px) {
+            .cards-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        /* Countdown Card */
+        .countdown-card {
+            position: relative;
+            background: var(--bg-card);
+            border: 1px solid var(--border-subtle);
+            border-radius: var(--radius-xl);
+            padding: 2rem;
+            backdrop-filter: blur(18px);
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.55);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            transition: border-color 0.25s ease, transform 0.25s ease;
+        }
+
+        .countdown-card.card-calendar:hover {
+            border-color: var(--border-indigo);
+        }
+
+        .countdown-card.card-business:hover {
+            border-color: var(--border-emerald);
+        }
+
+        .card-top-glow {
+            position: absolute;
+            top: 0;
+            left: 2.5rem;
+            right: 2.5rem;
+            height: 2px;
+            border-radius: 2px;
+        }
+
+        .card-calendar .card-top-glow {
+            background: linear-gradient(90deg, transparent, var(--accent-indigo), transparent);
+        }
+
+        .card-business .card-top-glow {
+            background: linear-gradient(90deg, transparent, var(--accent-emerald), transparent);
+        }
+
+        .card-header {
+            display: flex;
+            align-items: flex-start;
+            justify-content: space-between;
+            gap: 1rem;
+            margin-bottom: 1.75rem;
+        }
+
+        .card-title-group {
+            display: flex;
+            align-items: center;
+            gap: 0.9rem;
+        }
+
+        .card-icon {
+            width: 3rem;
+            height: 3rem;
+            border-radius: var(--radius-lg);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-shrink: 0;
+        }
+
+        .card-calendar .card-icon {
+            background: var(--accent-indigo-soft);
+            color: var(--accent-indigo);
+            border: 1px solid rgba(236, 72, 153, 0.25);
+        }
+
+        .card-business .card-icon {
+            background: var(--accent-emerald-soft);
+            color: var(--accent-emerald);
+            border: 1px solid rgba(251, 146, 60, 0.25);
+        }
+
+        .card-title {
+            font-size: 1.45rem;
+            font-weight: 700;
+            color: var(--text-primary);
+            letter-spacing: -0.015em;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            flex-wrap: wrap;
+        }
+
+        .card-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            margin-top: 0.2rem;
+        }
+
+        .status-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.35rem;
+            padding: 0.25rem 0.65rem;
+            border-radius: 9999px;
+            font-size: 0.7rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+            background: var(--accent-amber-soft);
+            color: var(--accent-amber);
+            border: 1px solid rgba(245, 158, 11, 0.3);
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* 4 Time Boxes */
+        .time-grid {
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: 0.85rem;
+        }
+
+        @media (max-width: 480px) {
+            .countdown-card {
+                padding: 1.35rem;
+            }
+            .time-grid {
+                gap: 0.5rem;
+            }
+        }
+
+        .time-box {
+            background: var(--bg-unit);
+            border: 1px solid rgba(148, 163, 184, 0.1);
+            border-radius: var(--radius-lg);
+            padding: 1.25rem 0.5rem;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            box-shadow: inset 0 2px 6px rgba(0, 0, 0, 0.35);
+        }
+
+        .time-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-variant-numeric: tabular-nums;
+            font-size: clamp(1.85rem, 3.6vw, 3.35rem);
+            font-weight: 700;
+            line-height: 1;
+            letter-spacing: -0.04em;
+            color: var(--text-primary);
+        }
+
+        .card-calendar .time-box:first-child .time-value {
+            color: var(--accent-indigo);
+        }
+
+        .card-business .time-box:first-child .time-value {
+            color: var(--accent-emerald);
+        }
+
+        .time-label {
+            margin-top: 0.65rem;
+            font-size: 0.72rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.09em;
+            color: var(--text-secondary);
+        }
+
+        /* Active Colombian Holiday Banner inside Business Card */
+        .holiday-highlight-bar {
+            margin-top: 1.25rem;
+            padding: 0.75rem 1rem;
+            border-radius: var(--radius-md);
+            background: rgba(251, 146, 60, 0.08);
+            border: 1px solid rgba(251, 146, 60, 0.22);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+        }
+
+        .holiday-highlight-info {
+            display: flex;
+            align-items: center;
+            gap: 0.55rem;
+            color: #ffedd5;
+        }
+
+        .holiday-tag {
+            display: inline-block;
+            padding: 0.15rem 0.5rem;
+            border-radius: 0.35rem;
+            background: rgba(251, 146, 60, 0.2);
+            color: var(--accent-emerald);
+            font-weight: 700;
+            font-size: 0.7rem;
+            text-transform: uppercase;
+            letter-spacing: 0.04em;
+        }
+
+        .card-footer {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(148, 163, 184, 0.1);
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.75rem;
+            flex-wrap: wrap;
+            font-size: 0.8rem;
+            color: var(--text-secondary);
+        }
+
+        .breakdown-pills {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            flex-wrap: wrap;
+        }
+
+        .mini-pill {
+            padding: 0.2rem 0.55rem;
+            border-radius: 0.4rem;
+            background: rgba(80, 30, 110, 0.85);
+            border: 1px solid rgba(148, 163, 184, 0.15);
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.74rem;
+            color: #e2e8f0;
+        }
+
+        /* Bottom Footer */
+        footer.bottom-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .live-clock {
+            font-family: 'JetBrains Mono', monospace;
+            color: var(--text-secondary);
+        }
+
+        kbd {
+            padding: 0.15rem 0.45rem;
+            border-radius: 0.35rem;
+            background: rgba(80, 30, 110, 0.9);
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            color: #e2e8f0;
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.75rem;
+        }
+
+        /* Modal Styles */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 50;
+            background: rgba(5, 8, 17, 0.82);
+            backdrop-filter: blur(6px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+        }
+
+        .modal-dialog {
+            background: #230b3a;
+            border: 1px solid rgba(148, 163, 184, 0.2);
+            border-radius: var(--radius-xl);
+            width: 100%;
+            max-width: 480px;
+            padding: 1.75rem;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.75);
+        }
+
+        .modal-header {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+        }
+
+        .modal-title {
+            font-size: 1.15rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .btn-icon-close {
+            background: transparent;
+            border: none;
+            color: var(--text-secondary);
+            cursor: pointer;
+            padding: 0.35rem;
+            border-radius: 0.5rem;
+        }
+
+        .btn-icon-close:hover {
+            background: rgba(255, 255, 255, 0.08);
+            color: #fff;
+        }
+
+        .modal-desc {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            line-height: 1.5;
+            margin-bottom: 1.15rem;
+        }
+
+        .holiday-preset-card {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.85rem 1rem;
+            border-radius: var(--radius-md);
+            background: rgba(251, 146, 60, 0.08);
+            border: 1px solid rgba(251, 146, 60, 0.25);
+            margin-bottom: 1.15rem;
+        }
+
+        .preset-title {
+            font-size: 0.9rem;
+            font-weight: 700;
+            color: #fff7ed;
+        }
+
+        .preset-sub {
+            font-size: 0.78rem;
+            color: #fed7aa;
+            margin-top: 0.15rem;
+        }
+
+        /* Custom Toggle Switch */
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 26px;
+            flex-shrink: 0;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            inset: 0;
+            background-color: #334155;
+            transition: .25s;
+            border-radius: 999px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 20px;
+            width: 20px;
+            left: 3px;
+            bottom: 3px;
+            background-color: white;
+            transition: .25s;
+            border-radius: 50%;
+        }
+
+        input:checked + .slider {
+            background-color: #fb923c;
+        }
+
+        input:checked + .slider:before {
+            transform: translateX(20px);
+        }
+
+        .input-group-label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-secondary);
+            margin-bottom: 0.5rem;
+        }
+
+        .add-date-row {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .date-input {
+            flex: 1;
+            background: #14061f;
+            border: 1px solid rgba(148, 163, 184, 0.25);
+            border-radius: var(--radius-md);
+            padding: 0.55rem 0.75rem;
+            color: #fff;
+            font-family: inherit;
+            font-size: 0.875rem;
+            color-scheme: dark;
+        }
+
+        .date-input:focus {
+            outline: none;
+            border-color: var(--accent-emerald);
+        }
+
+        .holidays-list {
+            max-height: 170px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 0.45rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .holiday-list-item {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            padding: 0.55rem 0.85rem;
+            border-radius: 0.6rem;
+            background: rgba(22, 6, 38, 0.8);
+            border: 1px solid rgba(148, 163, 184, 0.12);
+            font-size: 0.82rem;
+        }
+
+        .btn-remove {
+            background: rgba(244, 63, 94, 0.12);
+            border: 1px solid rgba(244, 63, 94, 0.25);
+            color: #fda4af;
+            padding: 0.25rem 0.55rem;
+            border-radius: 0.4rem;
+            font-size: 0.75rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-remove:hover {
+            background: rgba(244, 63, 94, 0.25);
+            color: #fff;
+        }
+
+        .modal-footer {
+            display: flex;
+            justify-content: flex-end;
+        }
+
+        /* ===== FIESTA EXTRAS ===== */
+        .bg-mesh { animation: mesh-shift 14s ease-in-out infinite alternate; }
+        @keyframes mesh-shift { from { filter: hue-rotate(0deg); } to { filter: hue-rotate(40deg); } }
+
+        #confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 60; }
+        #floaters { position: fixed; inset: 0; overflow: hidden; pointer-events: none; z-index: 0; }
+        .floater { position: absolute; top: -10%; animation: fall linear infinite; opacity: .55; will-change: transform; }
+        @keyframes fall {
+            0% { transform: translateY(-10vh) rotate(0deg); }
+            100% { transform: translateY(115vh) rotate(360deg); }
+        }
+
+        .hero-emoji { display: inline-block; font-size: clamp(2.2rem, 5vw, 3.6rem); animation: wiggle 1.6s ease-in-out infinite; }
+        @keyframes wiggle { 0%,100% { transform: rotate(-12deg) scale(1); } 50% { transform: rotate(12deg) scale(1.18); } }
+
+        .hype-badge {
+            display: inline-block; margin-bottom: 1rem; padding: .4rem 1rem; border-radius: 9999px;
+            font-weight: 800; font-size: .8rem; letter-spacing: .08em; text-transform: uppercase;
+            color: #2a0a3d; background: linear-gradient(90deg, #fde047, #fb923c, #f472b6, #fde047);
+            background-size: 300% 100%; animation: slide-bg 4s linear infinite;
+            box-shadow: 0 0 24px rgba(251,146,60,.45);
+        }
+        @keyframes slide-bg { to { background-position: 300% 0; } }
+
+        .hero-title {
+            background: linear-gradient(90deg, #fde047, #fb923c, #f472b6, #a78bfa, #22d3ee, #fde047) !important;
+            background-size: 300% 100% !important;
+            -webkit-background-clip: text !important; background-clip: text !important;
+            -webkit-text-fill-color: transparent !important;
+            animation: slide-bg 6s linear infinite;
+            filter: drop-shadow(0 4px 24px rgba(244,114,182,.35));
+            text-transform: uppercase;
+        }
+
+        .rotating-msg {
+            min-height: 1.6em; margin-top: .4rem; font-size: clamp(1rem, 2vw, 1.3rem); font-weight: 700;
+            color: #fde68a; transition: opacity .35s ease, transform .35s ease;
+        }
+        .rotating-msg.swap { opacity: 0; transform: translateY(8px); }
+
+        .btn-party {
+            margin-top: 1.1rem; background: linear-gradient(135deg, #ec4899, #fb923c); border: none; color: #fff;
+            font-size: 1rem; padding: .75rem 1.6rem; border-radius: 9999px; font-weight: 800;
+            box-shadow: 0 10px 30px -8px rgba(236,72,153,.7); animation: bob 1.8s ease-in-out infinite;
+        }
+        .btn-party:hover { transform: scale(1.08) rotate(-2deg); background: linear-gradient(135deg, #db2777, #f97316); }
+        @keyframes bob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+
+        .time-box { transition: transform .2s ease, border-color .2s ease; }
+        .time-box:hover { transform: translateY(-4px) scale(1.04); border-color: rgba(251,191,36,.5); }
+        .time-value.pop { animation: pop .35s ease; }
+        @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.18); color: #fde047; } 100% { transform: scale(1); } }
+
+        .credit {
+            font-weight: 800; letter-spacing: .02em;
+            background: linear-gradient(90deg, #fde047, #f472b6, #22d3ee, #fde047); background-size: 300% 100%;
+            -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent;
+            animation: slide-bg 5s linear infinite;
+        }
+        .credit-wrap { display: inline-block; transition: transform .2s; cursor: default; }
+        .credit-wrap:hover { transform: scale(1.12) rotate(-3deg); }
+
+        @media (prefers-reduced-motion: reduce) {
+            .floater, .hero-emoji, .btn-party, .bg-mesh { animation: none !important; }
+        }
+    </style>
+</head>
+<body>
+    <div class="bg-mesh"></div>
+    <div id="floaters" aria-hidden="true"></div>
+    <canvas id="confetti" aria-hidden="true"></canvas>
+
+    <!-- Top Navigation Bar -->
+    <header class="container top-bar">
+        <div class="target-pill">
+            <span class="pulse-dot"></span>
+            <span id="target-badge">Objetivo: 18 de Diciembre, 12:00 PM</span>
+        </div>
+
+        <div class="header-actions">
+            <button id="btn-settings" type="button" class="btn" title="Gestionar días festivos en Colombia">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                </svg>
+                <span>Festivos Colombia</span>
+                <span id="holiday-count-badge" class="badge-count">1</span>
+            </button>
+
+            <button id="btn-fullscreen" type="button" class="btn" title="Alternar pantalla completa (Tecla F)">
+                <svg id="icon-expand" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="15 3 21 3 21 9"></polyline>
+                    <polyline points="9 21 3 21 3 15"></polyline>
+                    <line x1="21" y1="3" x2="14" y2="10"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <svg id="icon-compress" class="hidden" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#f472b6" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <polyline points="4 14 10 14 10 20"></polyline>
+                    <polyline points="20 10 14 10 14 4"></polyline>
+                    <line x1="14" y1="10" x2="21" y2="3"></line>
+                    <line x1="3" y1="21" x2="10" y2="14"></line>
+                </svg>
+                <span id="fullscreen-label">Pantalla Completa</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- Main Centerpiece -->
+    <main class="container main-content">
+        <div class="hero-header">
+            <div class="hype-badge" id="hype-badge">🔥 Modo vacaciones: cargando…</div>
+            <h1><span class="hero-emoji">🎉</span> <span class="hero-title" id="hero-title">¡Ya casi son vacaciones, gente!</span> <span class="hero-emoji" style="animation-delay:.4s">🏖️</span></h1>
+            <p class="rotating-msg" id="rotating-msg">Respiren... falta poquito 😮‍💨</p>
+            <p class="hero-subtitle">
+                Cuenta regresiva hasta el <strong>18 de diciembre a las 12:00 del mediodía</strong>
+            </p>
+            <button id="btn-party" type="button" class="btn btn-party">🎊 ¡Dame confeti! 🎊</button>
+        </div>
+
+        <div class="cards-grid">
+            <!-- CARD 1: DÍAS CALENDARIO -->
+            <section class="countdown-card card-calendar" aria-label="Contador de Días Calendario">
+                <div class="card-top-glow"></div>
+
+                <div>
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <circle cx="12" cy="12" r="10"></circle>
+                                    <polyline points="12 6 12 12 16 14"></polyline>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">Días Calendario 🗓️</h2>
+                                <p class="card-desc">Tiempo continuo 24/7 (incluye fines de semana y festivos)</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-grid">
+                        <div class="time-box">
+                            <span id="cal-days" class="time-value">00</span>
+                            <span class="time-label">Días</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="cal-hours" class="time-value">00</span>
+                            <span class="time-label">Horas</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="cal-minutes" class="time-value">00</span>
+                            <span class="time-label">Minutos</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="cal-seconds" class="time-value">00</span>
+                            <span class="time-label">Segundos</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span>Contando hasta el último segundo ⏱️</span>
+                    <span id="cal-total-hours" class="mini-pill">0 horas totales</span>
+                </div>
+            </section>
+
+            <!-- CARD 2: DÍAS HÁBILES (COLOMBIA) -->
+            <section class="countdown-card card-business" aria-label="Contador de Días Hábiles en Colombia">
+                <div class="card-top-glow"></div>
+
+                <div>
+                    <div class="card-header">
+                        <div class="card-title-group">
+                            <div class="card-icon">
+                                <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                    <rect x="2" y="7" width="20" height="14" rx="2" ry="2"></rect>
+                                    <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16"></path>
+                                </svg>
+                            </div>
+                            <div>
+                                <h2 class="card-title">
+                                    Días Hábiles 💼
+                                    <span id="non-working-pill" class="status-pill hidden">Día no hábil / Festivo</span>
+                                </h2>
+                                <p class="card-desc">Excluye sábados, domingos y festivos oficiales en Colombia</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="time-grid">
+                        <div class="time-box">
+                            <span id="bus-days" class="time-value">00</span>
+                            <span class="time-label">Días Háb.</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="bus-hours" class="time-value">00</span>
+                            <span class="time-label">Horas</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="bus-minutes" class="time-value">00</span>
+                            <span class="time-label">Minutos</span>
+                        </div>
+                        <div class="time-box">
+                            <span id="bus-seconds" class="time-value">00</span>
+                            <span class="time-label">Segundos</span>
+                        </div>
+                    </div>
+
+                    <!-- Highlighted Colombian Holiday Banner -->
+                    <div id="dec8-active-banner" class="holiday-highlight-bar">
+                        <div class="holiday-highlight-info">
+                            <span class="holiday-tag">Festivo Colombia</span>
+                            <span id="dec8-banner-text"><strong>8 de diciembre</strong> – Inmaculada Concepción (descontado)</span>
+                        </div>
+                        <button id="btn-inline-manage" type="button" style="background:none;border:none;color:#fde047;font-size:0.78rem;font-weight:600;cursor:pointer;text-decoration:underline;">
+                            Configurar
+                        </button>
+                    </div>
+                </div>
+
+                <div class="card-footer">
+                    <span id="bus-status-text">Descontando fines de semana y festivos</span>
+                    <div class="breakdown-pills">
+                        <span id="breakdown-weekends" class="mini-pill">0 fines de semana</span>
+                        <span id="breakdown-holidays" class="mini-pill">1 festivo</span>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </main>
+
+    <!-- Bottom Footer -->
+    <footer class="container bottom-bar">
+        <div id="live-current-time" class="live-clock">Cargando hora actual...</div>
+        <div>Presiona <kbd>F</kbd> para pantalla completa · toca la pantalla para lanzar confeti 🎊</div>
+    </footer>
+    <footer class="container" style="text-align:center;padding-top:0;padding-bottom:1.5rem;font-size:.95rem;color:#c4b5fd;">
+        Diseñado con 💜 y mucho flow por <span class="credit-wrap"><span class="credit">MarkFiorente</span> 😎🔥</span>
+    </footer>
+
+    <!-- Modal: Colombian Holidays Configuration -->
+    <div id="holidays-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+        <div class="modal-dialog">
+            <div class="modal-header">
+                <h3 id="modal-title" class="modal-title">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fde047" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="16" y1="2" x2="16" y2="6"></line>
+                        <line x1="8" y1="2" x2="8" y2="6"></line>
+                        <line x1="3" y1="10" x2="21" y2="10"></line>
+                    </svg>
+                    Festivos en Colombia
+                </h3>
+                <button id="btn-close-modal" type="button" class="btn-icon-close" aria-label="Cerrar">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+
+            <p class="modal-desc">
+                Los sábados y domingos se excluyen automáticamente. Además, el festivo oficial de Colombia en este periodo está activo por defecto:
+            </p>
+
+            <!-- Default Colombian Holiday: December 8 -->
+            <div class="holiday-preset-card">
+                <div>
+                    <div class="preset-title">8 de diciembre – Inmaculada Concepción</div>
+                    <div class="preset-sub">Festivo nacional fijo en Colombia (Ley 51 de 1983)</div>
+                </div>
+                <label class="switch" title="Activar o desactivar festivo del 8 de diciembre">
+                    <input type="checkbox" id="toggle-dec8" checked>
+                    <span class="slider"></span>
+                </label>
+            </div>
+
+            <!-- Add Extra Custom Holiday -->
+            <label for="custom-holiday-input" class="input-group-label">
+                Agregar otro día no hábil / festivo adicional
+            </label>
+            <div class="add-date-row">
+                <input type="date" id="custom-holiday-input" class="date-input">
+                <button id="btn-add-holiday" type="button" class="btn btn-emerald">Agregar</button>
+            </div>
+
+            <!-- Active Holidays List -->
+            <div id="custom-holidays-list" class="holidays-list"></div>
+
+            <div class="modal-footer">
+                <button id="btn-save-modal" type="button" class="btn btn-primary">Listo</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * State & Colombian Holidays Configuration
+         */
+        const STORAGE_KEY = 'colombia_dec18_holidays_v2';
+        let activeHolidays = new Map(); // Map<YYYY-MM-DD, label>
+
+        /**
+         * Determines the upcoming target date: December 18 at 12:00:00 PM (local time)
+         */
+        function getTargetDate(now) {
+            const currentYear = now.getFullYear();
+            let target = new Date(currentYear, 11, 18, 12, 0, 0, 0); // Month 11 = December
+            if (now >= target) {
+                target = new Date(currentYear + 1, 11, 18, 12, 0, 0, 0);
+            }
+            return target;
+        }
+
+        /**
+         * Pre-populates official Colombian holidays for the target year (Dec 8 & Dec 25)
+         */
+        function getDefaultColombianHolidays(year) {
+            const defaults = new Map();
+            defaults.set(`${year}-12-08`, '8 de diciembre – Inmaculada Concepción (Colombia)');
+            defaults.set(`${year}-12-25`, '25 de diciembre – Navidad (Colombia)');
+            return defaults;
+        }
+
+        function loadHolidays() {
+            const targetYear = getTargetDate(new Date()).getFullYear();
+            const defaults = getDefaultColombianHolidays(targetYear);
+
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) {
+                        activeHolidays = new Map(parsed);
+                        return;
+                    }
+                }
+            } catch (e) {
+                console.warn('No se pudo leer localStorage:', e);
+            }
+
+            // First load: activate official Colombian holidays by default
+            activeHolidays = defaults;
+            saveHolidays(false);
+        }
+
+        function saveHolidays(triggerRender = true) {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(Array.from(activeHolidays.entries())));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+            if (triggerRender) {
+                updateHolidayUI();
+                updateCountdowns();
+            }
+        }
+
+        function formatDateKey(date) {
+            const y = date.getFullYear();
+            const m = String(date.getMonth() + 1).padStart(2, '0');
+            const d = String(date.getDate()).padStart(2, '0');
+            return `${y}-${m}-${d}`;
+        }
+
+        /**
+         * Checks whether a given date is a weekend or an active Colombian/custom holiday
+         */
+        function getDayClassification(date) {
+            const dow = date.getDay(); // 0 = Sunday, 6 = Saturday
+            const key = formatDateKey(date);
+            const isWeekend = (dow === 0 || dow === 6);
+            const isHoliday = activeHolidays.has(key);
+            return {
+                isNonWorking: isWeekend || isHoliday,
+                isWeekend,
+                isHoliday,
+                holidayName: activeHolidays.get(key) || null
+            };
+        }
+
+        /**
+         * Calculates exact remaining business milliseconds between `now` and `target`.
+         * Subtracts 24 hours for every Saturday, Sunday, and active holiday (like Dec 8)
+         * occurring between `now` and `target`.
+         * If `now` falls on a weekend or holiday, the intra-day clock pauses cleanly.
+         */
+        function calculateBusinessRemaining(now, target) {
+            if (now >= target) {
+                return {
+                    totalMs: 0,
+                    weekendDaysExcluded: 0,
+                    holidaysExcluded: 0,
+                    isTodayNonWorking: false
+                };
+            }
+
+            let totalBusinessMs = 0;
+            let weekendDaysExcluded = 0;
+            let holidaysExcluded = 0;
+
+            let cursor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0, 0);
+            const endDayStart = new Date(target.getFullYear(), target.getMonth(), target.getDate(), 0, 0, 0, 0);
+
+            while (cursor <= endDayStart) {
+                const nextDayStart = new Date(cursor.getFullYear(), cursor.getMonth(), cursor.getDate() + 1, 0, 0, 0, 0);
+                const intervalStart = now > cursor ? now : cursor;
+                const intervalEnd = target < nextDayStart ? target : nextDayStart;
+
+                if (intervalEnd > intervalStart) {
+                    const info = getDayClassification(cursor);
+                    if (info.isNonWorking) {
+                        if (info.isWeekend) weekendDaysExcluded++;
+                        if (info.isHoliday) holidaysExcluded++;
+                    } else {
+                        totalBusinessMs += (intervalEnd.getTime() - intervalStart.getTime());
+                    }
+                }
+
+                cursor = nextDayStart;
+            }
+
+            return {
+                totalMs: totalBusinessMs,
+                weekendDaysExcluded,
+                holidaysExcluded,
+                isTodayNonWorking: getDayClassification(now).isNonWorking
+            };
+        }
+
+        function breakdownMs(ms) {
+            const totalSeconds = Math.max(0, Math.floor(ms / 1000));
+            const days = Math.floor(totalSeconds / 86400);
+            const hours = Math.floor((totalSeconds % 86400) / 3600);
+            const minutes = Math.floor((totalSeconds % 3600) / 60);
+            const seconds = totalSeconds % 60;
+            return { days, hours, minutes, seconds };
+        }
+
+        function pad2(num) {
+            return String(num).padStart(2, '0');
+        }
+
+        /**
+         * Updates both countdown cards and footer status in real time
+         */
+        function updateCountdowns() {
+            const now = new Date();
+            const target = getTargetDate(now);
+            const targetYear = target.getFullYear();
+
+            document.getElementById('target-badge').textContent = `Objetivo: 18 de Diciembre ${targetYear}, 12:00 PM`;
+
+            // 1. Calendar Days Countdown
+            const calDiffMs = Math.max(0, target.getTime() - now.getTime());
+            const cal = breakdownMs(calDiffMs);
+
+            document.getElementById('cal-days').textContent = pad2(cal.days);
+            document.getElementById('cal-hours').textContent = pad2(cal.hours);
+            document.getElementById('cal-minutes').textContent = pad2(cal.minutes);
+            document.getElementById('cal-seconds').textContent = pad2(cal.seconds);
+
+            const totalCalHours = Math.floor(calDiffMs / 3600000);
+            document.getElementById('cal-total-hours').textContent = `${totalCalHours.toLocaleString('es-CO')} horas totales`;
+
+            // 2. Business Days Countdown (Colombia)
+            const busInfo = calculateBusinessRemaining(now, target);
+            const bus = breakdownMs(busInfo.totalMs);
+
+            document.getElementById('bus-days').textContent = pad2(bus.days);
+            document.getElementById('bus-hours').textContent = pad2(bus.hours);
+            document.getElementById('bus-minutes').textContent = pad2(bus.minutes);
+            document.getElementById('bus-seconds').textContent = pad2(bus.seconds);
+
+            // Non-working day indicator
+            const nonWorkingPill = document.getElementById('non-working-pill');
+            const busStatusText = document.getElementById('bus-status-text');
+            if (busInfo.isTodayNonWorking) {
+                nonWorkingPill.classList.remove('hidden');
+                busStatusText.textContent = 'Reloj pausado hoy (fin de semana o festivo)';
+            } else {
+                nonWorkingPill.classList.add('hidden');
+                busStatusText.textContent = 'Lunes a viernes descontando festivos';
+            }
+
+            // Discount breakdown pills
+            const wkLabel = busInfo.weekendDaysExcluded === 1
+                ? '1 día de fin de semana'
+                : `${busInfo.weekendDaysExcluded} días de fin de semana`;
+            const holLabel = busInfo.holidaysExcluded === 1
+                ? '1 festivo descontado'
+                : `${busInfo.holidaysExcluded} festivos descontados`;
+
+            document.getElementById('breakdown-weekends').textContent = wkLabel;
+            document.getElementById('breakdown-holidays').textContent = holLabel;
+
+            // Update Dec 8 banner visibility based on whether Dec 8 is active
+            const dec8Key = `${targetYear}-12-08`;
+            const dec8Banner = document.getElementById('dec8-active-banner');
+            const dec8BannerText = document.getElementById('dec8-banner-text');
+            if (activeHolidays.has(dec8Key)) {
+                dec8Banner.classList.remove('hidden');
+                const dec8Date = new Date(targetYear, 11, 8);
+                const weekdayName = new Intl.DateTimeFormat('es-CO', { weekday: 'long' }).format(dec8Date);
+                dec8BannerText.innerHTML = `<strong>${weekdayName} 8 de dic</strong> – Inmaculada Concepción (excluido)`;
+            } else {
+                dec8Banner.classList.add('hidden');
+            }
+
+            // 3. Live Current Date & Time Footer
+            const formattedNow = new Intl.DateTimeFormat('es-CO', {
+                weekday: 'long',
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            }).format(now);
+            document.getElementById('live-current-time').textContent =
+                `Hoy: ${formattedNow.charAt(0).toUpperCase() + formattedNow.slice(1)}`;
+        }
+
+        /**
+         * Updates Modal & Holiday Badges
+         */
+        function updateHolidayUI() {
+            const now = new Date();
+            const target = getTargetDate(now);
+            const targetYear = target.getFullYear();
+            const dec8Key = `${targetYear}-12-08`;
+
+            // Sync Dec 8 switch
+            document.getElementById('toggle-dec8').checked = activeHolidays.has(dec8Key);
+
+            // Count holidays relevant between now and target
+            let relevantCount = 0;
+            activeHolidays.forEach((_, key) => {
+                const [y, m, d] = key.split('-').map(Number);
+                const dt = new Date(y, m - 1, d, 23, 59, 59);
+                if (dt >= now && new Date(y, m - 1, d) <= target) {
+                    relevantCount++;
+                }
+            });
+            document.getElementById('holiday-count-badge').textContent = relevantCount;
+
+            // Render active holidays list
+            const listEl = document.getElementById('custom-holidays-list');
+            listEl.innerHTML = '';
+
+            if (activeHolidays.size === 0) {
+                listEl.innerHTML = `<div style="text-align:center;padding:0.85rem;color:#64748b;font-size:0.8rem;border:1px dashed rgba(148,163,184,0.2);border-radius:0.6rem;">No hay festivos activos.</div>`;
+                return;
+            }
+
+            const sortedEntries = Array.from(activeHolidays.entries()).sort((a, b) => a[0].localeCompare(b[0]));
+            sortedEntries.forEach(([dateStr, label]) => {
+                const [y, m, d] = dateStr.split('-').map(Number);
+                const dateObj = new Date(y, m - 1, d);
+                const formattedDate = new Intl.DateTimeFormat('es-CO', {
+                    weekday: 'short',
+                    day: 'numeric',
+                    month: 'short',
+                    year: 'numeric'
+                }).format(dateObj);
+
+                const row = document.createElement('div');
+                row.className = 'holiday-list-item';
+                row.innerHTML = `
+                    <div>
+                        <div style="font-weight:600;color:#f1f5f9;text-transform:capitalize;">${formattedDate}</div>
+                        <div style="font-size:0.75rem;color:#94a3b8;">${label}</div>
+                    </div>
+                    <button type="button" class="btn-remove" data-key="${dateStr}">Quitar</button>
+                `;
+                listEl.appendChild(row);
+            });
+
+            document.querySelectorAll('.btn-remove').forEach(btn => {
+                btn.addEventListener('click', (e) => {
+                    const key = e.currentTarget.getAttribute('data-key');
+                    activeHolidays.delete(key);
+                    saveHolidays(true);
+                });
+            });
+        }
+
+        /**
+         * Fullscreen Toggle
+         */
+        function toggleFullscreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen().catch(err => {
+                    console.warn('No se pudo entrar en pantalla completa:', err);
+                });
+            } else if (document.exitFullscreen) {
+                document.exitFullscreen();
+            }
+        }
+
+        function syncFullscreenUI() {
+            const isFs = Boolean(document.fullscreenElement);
+            document.getElementById('icon-expand').classList.toggle('hidden', isFs);
+            document.getElementById('icon-compress').classList.toggle('hidden', !isFs);
+            document.getElementById('fullscreen-label').textContent = isFs ? 'Salir' : 'Pantalla Completa';
+        }
+
+        /**
+         * Bootstrapping
+         */
+        document.addEventListener('DOMContentLoaded', () => {
+            loadHolidays();
+            updateHolidayUI();
+            updateCountdowns();
+
+            setInterval(updateCountdowns, 250);
+
+            // Fullscreen events
+            document.getElementById('btn-fullscreen').addEventListener('click', toggleFullscreen);
+            document.addEventListener('fullscreenchange', syncFullscreenUI);
+            document.addEventListener('keydown', (e) => {
+                if ((e.key === 'f' || e.key === 'F') && document.activeElement.tagName !== 'INPUT') {
+                    toggleFullscreen();
+                } else if (e.key === 'Escape') {
+                    closeModal();
+                }
+            });
+
+            // Modal controls
+            const modal = document.getElementById('holidays-modal');
+            const openModal = () => {
+                updateHolidayUI();
+                modal.classList.remove('hidden');
+            };
+            const closeModal = () => {
+                modal.classList.add('hidden');
+            };
+
+            document.getElementById('btn-settings').addEventListener('click', openModal);
+            document.getElementById('btn-inline-manage').addEventListener('click', openModal);
+            document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+            document.getElementById('btn-save-modal').addEventListener('click', closeModal);
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) closeModal();
+            });
+
+            // Toggle Dec 8 Colombian Holiday
+            document.getElementById('toggle-dec8').addEventListener('change', (e) => {
+                const targetYear = getTargetDate(new Date()).getFullYear();
+                const dec8Key = `${targetYear}-12-08`;
+                if (e.target.checked) {
+                    activeHolidays.set(dec8Key, '8 de diciembre – Inmaculada Concepción (Colombia)');
+                } else {
+                    activeHolidays.delete(dec8Key);
+                }
+                saveHolidays(true);
+            });
+
+            // Add Custom Holiday Date
+            document.getElementById('btn-add-holiday').addEventListener('click', () => {
+                const input = document.getElementById('custom-holiday-input');
+                if (input.value) {
+                    activeHolidays.set(input.value, 'Festivo / Día no hábil personalizado');
+                    input.value = '';
+                    saveHolidays(true);
+                }
+            });
+        });
+    </script>
+    <script>
+    (function () {
+        const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+        /* Emojis cayendo */
+        if (!reduce) {
+            const box = document.getElementById('floaters');
+            const set = ['🎉','🎊','✨','🎄','⭐','🏖️','🥳','🎁','🌴','☀️'];
+            for (let i = 0; i < 22; i++) {
+                const el = document.createElement('span');
+                el.className = 'floater';
+                el.textContent = set[i % set.length];
+                el.style.left = Math.random() * 100 + 'vw';
+                el.style.fontSize = (16 + Math.random() * 22) + 'px';
+                el.style.animationDuration = (12 + Math.random() * 14) + 's';
+                el.style.animationDelay = (-Math.random() * 20) + 's';
+                box.appendChild(el);
+            }
+        }
+
+        /* Confeti */
+        const canvas = document.getElementById('confetti');
+        const ctx = canvas.getContext('2d');
+        let W = 0, H = 0, parts = [], running = false;
+        const colors = ['#fde047','#fb923c','#f472b6','#a78bfa','#22d3ee','#34d399','#ffffff'];
+        function resize() {
+            const dpr = Math.min(window.devicePixelRatio || 1, 2);
+            W = innerWidth; H = innerHeight;
+            canvas.width = W * dpr; canvas.height = H * dpr;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+        resize(); addEventListener('resize', resize);
+
+        function burst(x, y, n = 110) {
+            for (let i = 0; i < n; i++) {
+                const a = Math.random() * Math.PI * 2, sp = 4 + Math.random() * 10;
+                parts.push({ x, y, vx: Math.cos(a) * sp, vy: Math.sin(a) * sp - 6,
+                    w: 6 + Math.random() * 7, h: 4 + Math.random() * 6, rot: Math.random() * 6.28,
+                    vr: (Math.random() - .5) * .4, c: colors[(Math.random() * colors.length) | 0],
+                    life: 0, max: 110 + Math.random() * 90, round: Math.random() < .3 });
+            }
+            start();
+        }
+        function rain(n = 40) {
+            for (let i = 0; i < n; i++) {
+                parts.push({ x: Math.random() * W, y: -10, vx: (Math.random() - .5) * 2, vy: 2 + Math.random() * 3,
+                    w: 6 + Math.random() * 6, h: 4 + Math.random() * 6, rot: Math.random() * 6.28,
+                    vr: (Math.random() - .5) * .3, c: colors[(Math.random() * colors.length) | 0],
+                    life: 0, max: 260, round: Math.random() < .3, rainy: true });
+            }
+            start();
+        }
+        function start() { if (!running) { running = true; requestAnimationFrame(tick); } }
+        function tick() {
+            ctx.clearRect(0, 0, W, H);
+            parts = parts.filter(p => p.life < p.max && p.y < H + 30);
+            for (const p of parts) {
+                p.vy += p.rainy ? 0.02 : 0.28; p.vx *= 0.99;
+                p.x += p.vx; p.y += p.vy; p.rot += p.vr; p.life++;
+                ctx.save();
+                ctx.globalAlpha = Math.max(0, 1 - p.life / p.max);
+                ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.fillStyle = p.c;
+                if (p.round) { ctx.beginPath(); ctx.arc(0, 0, p.w / 2.2, 0, 6.28); ctx.fill(); }
+                else ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                ctx.restore();
+            }
+            if (parts.length) requestAnimationFrame(tick); else { running = false; ctx.clearRect(0, 0, W, H); }
+        }
+
+        document.getElementById('btn-party').addEventListener('click', (e) => {
+            e.stopPropagation();
+            burst(W * .2, H * .7); burst(W * .8, H * .7); burst(W * .5, H * .4, 150);
+        });
+        document.addEventListener('click', (e) => {
+            if (e.target.closest('button, input, .modal-dialog, a')) return;
+            burst(e.clientX, e.clientY, 80);
+        });
+        if (!reduce) {
+            setTimeout(() => burst(W * .5, H * .35, 140), 600);
+            setInterval(() => { if (!document.hidden) burst(Math.random() * W, Math.random() * H * .5, 40); }, 15000);
+        }
+
+        /* Mensajes */
+        const msgs = [
+            'Respiren... falta poquito 😮‍💨',
+            'Apaga el correo, prende la fiesta 🥳',
+            'Las vacaciones no se van a disfrutar solas 🏖️',
+            'Quien lea esto ya merece descanso 😎',
+            'Modo vacaciones: cargando... ⏳',
+            'Que alguien avise a la playa que ya vamos 🌴',
+            'Resistan, equipo, ya casi 💪',
+            '¡Que viva el descanso! 🪩'
+        ];
+        const msgEl = document.getElementById('rotating-msg');
+        let mi = 0;
+        setInterval(() => {
+            mi = (mi + 1) % msgs.length;
+            msgEl.classList.add('swap');
+            setTimeout(() => { msgEl.textContent = msgs[mi]; msgEl.classList.remove('swap'); }, 350);
+        }, 4000);
+
+        const hype = document.getElementById('hype-badge');
+        const title = document.getElementById('hero-title');
+        let lastHype = '', lastCelebrate = false;
+        function hypeFor(d) {
+            if (d >= 10) return '🔥 ¡Ya casi son vacaciones, gente!';
+            if (d >= 7)  return '💪 Una semana y pico, aguanten';
+            if (d >= 4)  return '🏖️ ¡Ya se huele la playa!';
+            if (d >= 2)  return '🧳 ¡Maleta lista, ya casi!';
+            if (d >= 1)  return '🚨 ¡Es MAÑANA, gente!';
+            return '🎊 ¡HOY SON VACACIONES! Últimas horas';
+        }
+        let lastSec = '';
+        const secEl = document.getElementById('cal-seconds');
+        setInterval(() => {
+            const now = new Date();
+            const y = now.getFullYear();
+            const celebrate = now >= new Date(y, 11, 18, 12) && now < new Date(y, 11, 21);
+            if (celebrate !== lastCelebrate) {
+                lastCelebrate = celebrate;
+                title.textContent = celebrate ? '¡YA SON VACACIONES!' : '¡Ya casi son vacaciones, gente!';
+                if (celebrate) rain(80);
+            }
+            if (celebrate && Math.random() < .02) rain(25);
+            const msg = celebrate ? '🥳 ¡LO LOGRAMOS! A DESCANSAR 🏖️' :
+                hypeFor(Math.floor((getTargetDate(now) - now) / 86400000));
+            if (msg !== lastHype) { lastHype = msg; hype.textContent = msg; }
+
+            const t = secEl.textContent;
+            if (t !== lastSec) {
+                lastSec = t; secEl.classList.remove('pop'); void secEl.offsetWidth; secEl.classList.add('pop');
+            }
+        }, 250);
+    })();
+    </script>
+</body>
+</html>
