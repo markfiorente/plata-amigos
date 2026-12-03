@@ -43,6 +43,7 @@ function countUp(root) {
     requestAnimationFrame(tick);
   });
 }
+const CLEAR = '<div class="clear"><span class="tick">✓</span><p>Cuentas claras,<br>chocolate espeso,<br><em>estamos al día</em></p></div>';
 const ARROW = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
 const MONTHS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
 const marquee = () => { const t = '<span>Cuentas claras</span><b>✦</b><span>Amistades largas</span><b>✦</b><span>Plata Amigos</span><b>✦</b>'; return `<div class="marquee" aria-hidden="true"><div>${t.repeat(6)}</div></div>`; };
@@ -62,6 +63,7 @@ async function render({ still = false } = {}) {
     else if (r === 'w' && arg) await viewWallet(+arg);
     else await viewHome();
     countUp($app);
+    bindBell();
     if (!still) window.scrollTo(0, 0);
   } catch (e) {
     if (e.status === 401) { state.user = null; return viewAuth(); }
@@ -70,7 +72,8 @@ async function render({ still = false } = {}) {
   }
 }
 
-const topbar = (right = '') => `<div class="top"><a class="brand" href="#/">Plata<em>Amigos</em></a>${right}</div>`;
+const BELL = '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9M13.7 21a2 2 0 0 1-3.4 0"/></svg>';
+const topbar = (right = '') => `<div class="top"><a class="brand" href="#/">Plata<em>Amigos</em></a>${state.user ? `<button class="bell" id="bell" aria-label="Avisos">${BELL}</button>` : ''}${right}</div>`;
 
 // ---------- Autenticación / invitación ----------
 async function viewInvite(token) {
@@ -124,7 +127,7 @@ function viewAuth(invite = '', inviter = '') {
       const btn = ev.target.querySelector('.btn'); btn.disabled = true;
       try {
         const r = await api(mode, { body: { ...f, invite } });
-        state.user = r.user;
+        state.user = r.user; syncPush();
         if (r.wallet_id) go('w/' + r.wallet_id); else if (location.hash.replace('#', '') === '' || location.hash === '#/') render(); else go('');
       } catch (e) { const el = document.getElementById('err'); el.innerHTML = `<div class="err">${esc(e.message)}</div>`; btn.disabled = false; }
     };
@@ -155,7 +158,7 @@ async function viewHome() {
     ${wallets.length ? `<div class="hero-grid"><section class="hero">
       <p class="eyebrow rv"><i></i>Hola, ${first}</p>
       <div class="huge ${t.cls} rv" style="--i:1;--n:${(total > 0 || total < 0 ? 1 : 0) + cop(total).length}" data-count="${total}" data-sign="${total > 0 ? '+' : total < 0 ? '−' : ''}">${cop(total)}</div>
-      <p class="lead rv" style="--i:2">${total > 0 ? 'En total, tus amigos te deben.' : total < 0 ? 'En total, tú debes.' : 'Todo está al día. Nadie le debe a nadie.'}</p>
+      ${owed === 0 && owe === 0 ? `<div class="rv" style="--i:2">${CLEAR}</div>` : `<p class="lead rv" style="--i:2">${total > 0 ? 'En total, tus amigos te deben.' : total < 0 ? 'En total, tú debes.' : 'Los saldos se compensan entre sí.'}</p>`}
     </section>
     <aside class="stats rv" style="--i:3">
       <div><span>Te deben</span><b class="pos" data-count="${owed}">${cop(owed)}</b></div>
@@ -168,7 +171,7 @@ async function viewHome() {
       <p class="lead rv" style="--i:2">Invita a un amigo con un link y empiecen a llevar las cuentas juntos.</p><br>
       <button class="btn rv" style="--i:3" id="inv">Invitar a un amigo ${ARROW}</button></section>`}
   </div>`;
-  document.getElementById('out').onclick = async () => { await api('logout', { body: {} }); state.user = null; location.hash = ''; render(); };
+  document.getElementById('out').onclick = async () => { try { const s = await currentSub(); if (s) await api('push_unsubscribe', { body: { endpoint: s.endpoint } }); } catch { /* sigue */ } await api('logout', { body: {} }); state.user = null; location.hash = ''; render(); };
   document.getElementById('inv').onclick = invite;
   const i2 = document.getElementById('inv2'); if (i2) i2.onclick = invite;
 }
@@ -204,7 +207,7 @@ async function viewWallet(id) {
         <p class="eyebrow rv" style="--i:1;margin-top:18px"><i></i>Cuenta con</p>
         <h1 class="display rv" style="--i:2">${nameHtml}</h1>
         <div class="huge ${b.cls} rv" style="--i:3;--n:${(w.balance ? 1 : 0) + cop(w.balance).length}" data-count="${w.balance}" data-sign="${w.balance > 0 ? '+' : w.balance < 0 ? '−' : ''}">${cop(w.balance)}</div>
-        <p class="lead rv" style="--i:4">${esc(b.sub)}</p>
+        ${w.balance === 0 && live > 0 ? `<div class="rv" style="--i:4">${CLEAR}</div>` : `<p class="lead rv" style="--i:4">${esc(b.sub)}</p>`}
         <div class="actions rv" style="--i:5">
           <button class="btn" id="lent"><span class="lbl">Yo puse plata<small>presté, pagué por él o le pagué</small></span></button>
           <button class="btn ghost" id="repaid"><span class="lbl">Me pagó<small>${esc(parts[0])} me devolvió plata</small></span></button>
@@ -282,11 +285,85 @@ function openSheet(html) {
 function closeSheet() { document.getElementById('sheet')?.remove(); }
 document.addEventListener('keydown', e => { if (e.key === 'Escape') closeSheet(); });
 
+
+// ---------- Avisos push ----------
+const isIOS = /iPad|iPhone|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+const isStandalone = () => navigator.standalone === true || matchMedia('(display-mode: standalone)').matches;
+const pushSupported = () => 'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window;
+const b64uToBytes = s => Uint8Array.from(atob((s + '='.repeat((4 - s.length % 4) % 4)).replace(/-/g, '+').replace(/_/g, '/')), c => c.charCodeAt(0));
+const swReady = () => Promise.race([navigator.serviceWorker.ready, new Promise((_, r) => setTimeout(() => r(new Error('El service worker no está listo. Recarga la página.')), 6000))]);
+async function currentSub() { if (!pushSupported()) return null; try { return await (await swReady()).pushManager.getSubscription(); } catch { return null; } }
+
+async function enablePush() {
+  const perm = await Notification.requestPermission();           // debe ir primero, dentro del toque del usuario
+  if (perm !== 'granted') throw new Error('No diste permiso. Puedes cambiarlo en los ajustes del dispositivo.');
+  const { key } = await api('push_key');
+  const reg = await swReady();
+  let sub = await reg.pushManager.getSubscription();
+  if (!sub) {
+    try { sub = await reg.pushManager.subscribe({ userVisibleOnly: true, applicationServerKey: b64uToBytes(key) }); }
+    catch (e) { throw new Error('El navegador rechazó la suscripción (' + (e.name || 'error') + ').'); }
+  }
+  await api('push_subscribe', { body: sub.toJSON() });
+}
+async function disablePush() {
+  const sub = await currentSub(); if (!sub) return;
+  try { await api('push_unsubscribe', { body: { endpoint: sub.endpoint } }); } catch { /* da igual */ }
+  await sub.unsubscribe();
+}
+async function syncPush() {   // mantiene el dispositivo asociado al usuario que tiene la sesión
+  if (!state.user || !pushSupported() || Notification.permission !== 'granted') return;
+  const sub = await currentSub();
+  if (sub) { try { await api('push_subscribe', { body: sub.toJSON() }); } catch { /* sin conexión */ } }
+}
+async function bindBell() {
+  const b = document.getElementById('bell'); if (!b) return;
+  b.onclick = pushSheet;
+  b.classList.toggle('on', !!(await currentSub()) && Notification.permission === 'granted');
+}
+async function pushSheet() {
+  const step = (n, t) => `<li><b>${n}</b><span>${t}</span></li>`;
+  if (isIOS && !isStandalone()) {
+    return openSheet(`<h2>Avisos en <em>iPhone</em></h2><p class="mute" style="margin:6px 0 14px">En iPhone los avisos solo funcionan con la app instalada. Haz esto una vez:</p>
+      <ol class="steps">${step(1, 'Abre esta página en <b>Safari</b>.')}${step(2, 'Toca el botón <b>Compartir</b> (cuadrado con flecha hacia arriba).')}${step(3, 'Elige <b>Añadir a pantalla de inicio</b> y toca <b>Añadir</b>.')}${step(4, 'Abre <b>Plata Amigos desde el ícono nuevo</b>, no desde Safari.')}${step(5, 'Toca la campana 🔔 y luego <b>Activar avisos</b>.')}</ol>`);
+  }
+  if (!pushSupported()) return openSheet('<h2>Sin <em>soporte</em></h2><p class="mute">Este navegador no admite avisos. Prueba con Chrome, Edge, Firefox o Safari (iOS 16.4 o superior, con la app instalada).</p>');
+  if (Notification.permission === 'denied') {
+    return openSheet(`<h2>Avisos <em>bloqueados</em></h2><p class="mute" style="margin:6px 0 14px">Bloqueaste los avisos antes. Para habilitarlos:</p>
+      <ol class="steps">${step('💻', 'Escritorio: toca el candado junto a la dirección → <b>Notificaciones</b> → <b>Permitir</b>, y recarga.')}${step('📱', 'iPhone: Ajustes → <b>Notificaciones</b> → Plata Amigos → <b>Permitir</b>.')}</ol>`);
+  }
+  const sub = await currentSub();
+  if (sub) {
+    openSheet(`<h2>Avisos <em>activados</em></h2><p class="mute" style="margin:6px 0 14px">Este dispositivo recibirá un aviso cuando tu amigo anote, edite o elimine un movimiento.</p>
+      <div style="display:grid;gap:10px"><button class="btn" id="ptest">Enviarme un aviso de prueba</button><button class="btn danger" id="poff">Desactivar en este dispositivo</button></div><div id="perr"></div>`);
+    document.getElementById('ptest').onclick = async ev => {
+      ev.target.disabled = true;
+      try { const r = await api('push_test', { body: {} }); const bad = r.results.find(x => x.status < 200 || x.status >= 300);
+        if (bad) document.getElementById('perr').innerHTML = `<div class="err">El servidor de avisos respondió ${bad.status}${bad.error ? ': ' + esc(bad.error) : ''}.</div>`; else toast('Prueba enviada, debería llegar en segundos'); }
+      catch (e) { document.getElementById('perr').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+      ev.target.disabled = false;
+    };
+    document.getElementById('poff').onclick = async () => { await disablePush(); closeSheet(); toast('Avisos desactivados'); bindBell(); };
+  } else {
+    openSheet(`<h2>Activar <em>avisos</em></h2><p class="mute" style="margin:6px 0 14px">Te avisamos cuando tu amigo anote, edite o elimine un movimiento, con el monto en el texto. Se pide permiso al tocar el botón.</p>
+      <button class="btn block" id="pon">Activar avisos</button><div id="perr"></div>`);
+    document.getElementById('pon').onclick = async ev => {
+      ev.target.disabled = true;
+      try { await enablePush(); closeSheet(); toast('Avisos activados ✓'); bindBell(); }
+      catch (e) { document.getElementById('perr').innerHTML = `<div class="err">${esc(e.message)}</div>`; ev.target.disabled = false; }
+    };
+  }
+}
+// Desde una notificación: ir directo a la billetera
+if ('serviceWorker' in navigator) navigator.serviceWorker.addEventListener('message', e => { if (e.data && e.data.go) { location.hash = e.data.go; render({ still: true }); } });
+// Al volver a la app, refrescar datos (si no hay un formulario abierto)
+document.addEventListener('visibilitychange', () => { if (!document.hidden && state.user && !document.getElementById('sheet')) render({ still: true }); });
+
 // ---------- Arranque ----------
 (async () => {
   try {
     const r = await api('me');
-    state.user = r.user; state.openSignup = r.open_signup;
+    state.user = r.user; state.openSignup = r.open_signup; syncPush();
   } catch { /* se muestra el login */ }
   render();
   if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});

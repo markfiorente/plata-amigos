@@ -1,5 +1,5 @@
 # Bloquea archivos internos
-<FilesMatch "^(config(\.sample)?\.php|schema\.sql|README\.md)$">
+<FilesMatch "^(config(\.sample)?\.php|schema\.sql|README\.md|push\.php)$">
   Require all denied
 </FilesMatch>
 Options -Indexes

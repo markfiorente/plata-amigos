@@ -5,9 +5,20 @@ date_default_timezone_set('America/Bogota');
 header('Content-Type: application/json; charset=utf-8');
 header('Cache-Control: no-store');
 
+$after = [];
 function out($data, int $code = 200): void {
+  global $after;
   http_response_code($code);
-  echo json_encode($data, JSON_UNESCAPED_UNICODE);
+  $body = json_encode($data, JSON_UNESCAPED_UNICODE);
+  if ($after) { header('Content-Length: ' . strlen($body)); header('Connection: close'); }
+  echo $body;
+  if ($after) {
+    ignore_user_abort(true);
+    if (function_exists('fastcgi_finish_request')) fastcgi_finish_request();
+    elseif (function_exists('litespeed_finish_request')) litespeed_finish_request();
+    else { @ob_end_flush(); @flush(); }
+    foreach ($after as $fn) { try { $fn(); } catch (Throwable $e) { error_log('plata-amigos after: ' . $e->getMessage()); } }
+  }
   exit;
 }
 function fail(string $msg, int $code = 400): void { out(['error' => $msg], $code); }
@@ -15,6 +26,8 @@ function fail(string $msg, int $code = 400): void { out(['error' => $msg], $code
 $cfgFile = __DIR__ . '/config.php';
 if (!is_file($cfgFile)) fail('Falta config.php en el servidor.', 500);
 $cfg = require $cfgFile;
+define('PLATA', 1);
+require __DIR__ . '/push.php';
 
 try {
   $db = new PDO(
@@ -134,6 +147,27 @@ function movementOwned(PDO $db, int $id, int $uid): array {
 function saveHistory(PDO $db, array $m, string $type): void {
   $db->prepare('INSERT INTO movement_history (movement_id, kind, amount, note, happened_on, changed_at, change_type)
     VALUES (?,?,?,?,?,?,?)')->execute([$m['id'], $m['kind'], $m['amount'], $m['note'], $m['happened_on'], now(), $type]);
+}
+
+
+function copFmt(int $n): string { return '$' . number_format(abs($n), 0, ',', '.'); }
+
+/** Avisa a la otra persona de la billetera (se ejecuta después de responder). */
+function notifyMovement(PDO $db, int $wid, int $actorId, string $event, string $kind, int $amount, string $note): void {
+  $s = $db->prepare('SELECT user_a, user_b FROM wallets WHERE id = ?');
+  $s->execute([$wid]);
+  $w = $s->fetch();
+  if (!$w) return;
+  $other = (int)$w['user_a'] === $actorId ? (int)$w['user_b'] : (int)$w['user_a'];
+  $actor = userRow($db, $actorId);
+  if (!$actor) return;
+  $what = $kind === 'lent' ? 'puso ' . copFmt($amount) : 'dice que le pagaste ' . copFmt($amount);
+  if ($note !== '') $what .= ' (' . $note . ')';
+  $prefix = $event === 'edit' ? 'Editó: ' : ($event === 'delete' ? 'Eliminó: ' : '');
+  $body = $prefix === '' ? ucfirst($what) : $prefix . $what;
+  $bal = balance($db, $wid, $other);
+  $body .= '. ' . ($bal > 0 ? 'Te debe ' . copFmt($bal) : ($bal < 0 ? 'Le debes ' . copFmt($bal) : 'Quedan al día'));
+  push_send($db, $other, ['title' => $actor['name'], 'body' => $body . '.', 'url' => '#/w/' . $wid]);
 }
 
 try {
@@ -271,6 +305,43 @@ try {
       out(['id' => (int)$w['id'], 'friend' => $friend, 'balance' => balance($db, (int)$w['id'], $uid), 'movements' => $list]);
     }
 
+    case 'push_key': {
+      requireLogin();
+      out(['key' => push_vapid($db)['pub']]);
+    }
+
+    case 'push_subscribe': {
+      if (!$isPost) fail('Método no permitido.', 405);
+      $uid = requireLogin();
+      $endpoint = (string)($in['endpoint'] ?? '');
+      $p256dh = (string)($in['keys']['p256dh'] ?? '');
+      $authK = (string)($in['keys']['auth'] ?? '');
+      if (strpos($endpoint, 'https://') !== 0 || strlen($endpoint) > 1024) fail('Suscripción inválida.');
+      if (strlen(b64u_dec($p256dh)) !== 65 || strlen(b64u_dec($authK)) !== 16) fail('Claves de suscripción inválidas.');
+      push_ensure_tables($db);
+      $db->prepare('INSERT INTO push_subscriptions (user_id, endpoint_hash, endpoint, p256dh, auth, created_at) VALUES (?,?,?,?,?,?)
+        ON DUPLICATE KEY UPDATE user_id = VALUES(user_id), endpoint = VALUES(endpoint), p256dh = VALUES(p256dh), auth = VALUES(auth)')
+         ->execute([$uid, hash('sha256', $endpoint), $endpoint, $p256dh, $authK, now()]);
+      out(['ok' => true]);
+    }
+
+    case 'push_unsubscribe': {
+      if (!$isPost) fail('Método no permitido.', 405);
+      $uid = requireLogin();
+      push_ensure_tables($db);
+      $db->prepare('DELETE FROM push_subscriptions WHERE endpoint_hash = ? AND user_id = ?')
+         ->execute([hash('sha256', (string)($in['endpoint'] ?? '')), $uid]);
+      out(['ok' => true]);
+    }
+
+    case 'push_test': {
+      if (!$isPost) fail('Método no permitido.', 405);
+      $uid = requireLogin();
+      $res = push_send($db, $uid, ['title' => 'Plata Amigos', 'body' => 'Los avisos funcionan ✓ Cuentas claras, chocolate espeso.', 'url' => '#/']);
+      if (!$res) fail('Este dispositivo no está suscrito. Activa los avisos primero.', 409);
+      out(['results' => $res]);
+    }
+
     case 'mov_add': {
       if (!$isPost) fail('Método no permitido.', 405);
       $uid = requireLogin();
@@ -278,7 +349,9 @@ try {
       [$kind, $amount, $note, $date] = readMovementInput($in);
       $db->prepare('INSERT INTO movements (wallet_id, created_by, kind, amount, note, happened_on, created_at)
         VALUES (?,?,?,?,?,?,?)')->execute([(int)$w['id'], $uid, $kind, $amount, $note, $date, now()]);
-      out(['id' => (int)$db->lastInsertId()]);
+      $newId = (int)$db->lastInsertId();
+      $after[] = fn() => notifyMovement($db, (int)$w['id'], $uid, 'add', $kind, $amount, $note);
+      out(['id' => $newId]);
     }
 
     case 'mov_edit': {
@@ -292,6 +365,7 @@ try {
       $db->prepare('UPDATE movements SET kind=?, amount=?, note=?, happened_on=?, edited_at=? WHERE id=?')
          ->execute([$kind, $amount, $note, $date, now(), (int)$m['id']]);
       $db->commit();
+      $after[] = fn() => notifyMovement($db, (int)$m['wallet_id'], $uid, 'edit', $kind, $amount, $note);
       out(['ok' => true]);
     }
 
@@ -303,6 +377,7 @@ try {
       saveHistory($db, $m, 'delete');
       $db->prepare('UPDATE movements SET deleted_at = ? WHERE id = ?')->execute([now(), (int)$m['id']]);
       $db->commit();
+      $after[] = fn() => notifyMovement($db, (int)$m['wallet_id'], $uid, 'delete', (string)$m['kind'], (int)$m['amount'], (string)$m['note']);
       out(['ok' => true]);
     }
 

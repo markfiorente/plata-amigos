@@ -1,7 +1,7 @@
 // Service worker mínimo: guarda la "cáscara" de la app para abrir rápido.
 // Los datos (api.php) nunca se guardan en caché.
-const CACHE = 'plata-v3';
-const SHELL = ['./', 'index.html', 'app.js?v=3', 'bg.js?v=3', 'style.css?v=3', 'manifest.json', 'icons/icon-192.png'];
+const CACHE = 'plata-v4';
+const SHELL = ['./', 'index.html', 'app.js?v=4', 'bg.js?v=4', 'style.css?v=4', 'manifest.json', 'icons/icon-192.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting()));
 });
@@ -17,4 +17,25 @@ self.addEventListener('fetch', e => {
     caches.open(CACHE).then(c => c.put(e.request, copy));
     return r;
   }).catch(() => caches.match(e.request)));
+});
+
+// ---- Avisos push ----
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data ? e.data.json() : {}; } catch { d = { body: e.data ? e.data.text() : '' }; }
+  // Safari/iOS exige mostrar siempre una notificación al recibir un push.
+  e.waitUntil(self.registration.showNotification(d.title || 'Plata Amigos', {
+    body: d.body || '', icon: 'icons/icon-192.png', badge: 'icons/icon-192.png', data: { url: d.url || '#/' },
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const hash = (e.notification.data && e.notification.data.url) || '#/';
+  const url = new URL(hash, self.registration.scope).href;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(list => {
+    for (const c of list) {
+      if (c.url.startsWith(self.registration.scope) && 'focus' in c) { c.postMessage({ go: hash }); return c.focus(); }
+    }
+    return self.clients.openWindow(url);
+  }));
 });

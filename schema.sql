@@ -65,3 +65,19 @@ CREATE TABLE IF NOT EXISTS login_attempts (
   attempted_at DATETIME NOT NULL,
   KEY idx_ip (ip, attempted_at)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+
+-- Avisos push (api.php también las crea solas la primera vez que se usan).
+CREATE TABLE IF NOT EXISTS push_subscriptions (
+  id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
+  user_id INT UNSIGNED NOT NULL,
+  endpoint_hash CHAR(64) NOT NULL UNIQUE,
+  endpoint VARCHAR(1024) NOT NULL,
+  p256dh VARCHAR(255) NOT NULL,
+  auth VARCHAR(64) NOT NULL,
+  created_at DATETIME NOT NULL,
+  KEY idx_user (user_id),
+  FOREIGN KEY (user_id) REFERENCES users(id)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
+CREATE TABLE IF NOT EXISTS app_settings (
+  k VARCHAR(64) PRIMARY KEY, v TEXT NOT NULL
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4;
