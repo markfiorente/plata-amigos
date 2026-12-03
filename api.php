@@ -24,7 +24,11 @@ try {
      PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC,
      PDO::ATTR_EMULATE_PREPARES => false]
   );
-} catch (Throwable $e) { fail('No se pudo conectar a la base de datos.', 500); }
+} catch (Throwable $e) {
+  error_log('plata-amigos db: ' . $e->getMessage());
+  // Con 'debug' => true en config.php se muestra el motivo real (quitar después de arreglar).
+  fail('No se pudo conectar a la base de datos.' . (!empty($cfg['debug']) ? ' Detalle: ' . $e->getMessage() : ''), 500);
+}
 
 // Sesiones en una carpeta propia (el hosting compartido limpia la global).
 $sessDir = __DIR__ . '/sessions';
